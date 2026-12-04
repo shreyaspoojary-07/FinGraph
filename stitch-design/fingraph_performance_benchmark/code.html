@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinGraph — Performance Benchmark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1120',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'surface-container-low': '#11192B',
+        'surface-container': '#172033',
+        'surface-container-high': '#1E293B',
+        'surface-container-highest': '#273549',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E1B4B',
+        'on-primary-container': '#C7D2FE',
+        'indigo-accent': '#6366F1',
+        'on-indigo-accent': '#05070E',
+        'accent-text': '#818CF8',
+        'secondary': '#334155',
+        'on-secondary': '#F1F5F9',
+        'success': '#10B981',
+        'on-success': '#0B1120',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'error': '#EF4444',
+        'on-error': '#0B1120',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'warning': '#F59E0B',
+        'on-warning': '#0B1120',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FDE68A',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Collapsible Sidebar Navigation -->
+  <aside id="app-sidebar" class="hidden lg:flex flex-col w-60 min-h-[1024px] bg-surface-container-low border-r border-outline-variant shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-16 px-gutter-md flex items-center justify-between border-b border-outline-variant">
+      <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm overflow-hidden">
+        <span class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary shrink-0">
+          <i data-lucide="git-fork" class="w-4 h-4" aria-hidden="true"></i>
+        </span>
+        <span class="sidebar-label font-headline text-title-lg text-on-surface tracking-tight">FinGraph</span>
+      </a>
+      <button id="btn-collapse-sidebar" type="button" aria-label="Toggle sidebar" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container">
+        <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="p-gutter-sm flex-1 flex flex-col gap-gutter-xs">
+      <div class="sidebar-label px-gutter-sm py-gutter-xs font-label text-label-sm text-on-surface-variant uppercase">Workspace</div>
+      <a href="../workspace/SpreadsheetWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="table-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Spreadsheet</span>
+      </a>
+      <a href="../dependency-graph/DependencyGraph.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="network" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Dependency Graph</span>
+      </a>
+      <a href="../analytics/FinancialAnalyticsDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Analytics</span>
+      </a>
+      <a href="../scenarios/WhatIfScenarioAnalysis.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">What-If Scenarios</span>
+      </a>
+      <a href="../benchmark/PerformanceBenchmark.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container border border-indigo-accent font-label text-label-md">
+        <i data-lucide="gauge" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Benchmark</span>
+      </a>
+    </div>
+
+    <div class="p-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+      <div class="sidebar-label px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline">
+        <div class="font-label text-label-sm text-on-surface-variant">Active Model</div>
+        <div class="font-mono text-mono-sm text-on-surface truncate">Q4_FY26_SaaS_Model.fg</div>
+      </div>
+      <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="home" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Landing Page</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-16 px-gutter-md lg:px-gutter-lg bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
+        <button id="btn-mobile-menu" type="button" aria-label="Open navigation" class="lg:hidden w-9 h-9 rounded bg-surface-container border border-outline flex items-center justify-center text-on-surface shrink-0">
+          <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+        <h1 class="font-headline text-title-lg text-on-surface truncate">Performance Benchmark</h1>
+      </div>
+
+      <button id="btn-run-bench" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-indigo-accent transition-colors duration-state-change">
+        <i data-lucide="play" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span data-design-text-token="label-md">Run Benchmark</span>
+      </button>
+    </header>
+
+    <nav id="mobile-nav" class="hidden lg:hidden bg-surface-container-low border-b border-outline px-gutter-md py-gutter-sm flex-col gap-gutter-xs">
+      <a href="../workspace/SpreadsheetWorkspace.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Spreadsheet</a>
+      <a href="../dependency-graph/DependencyGraph.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Dependency Graph</a>
+      <a href="../analytics/FinancialAnalyticsDashboard.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Analytics</a>
+      <a href="../scenarios/WhatIfScenarioAnalysis.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">What-If Scenarios</a>
+      <a href="../benchmark/PerformanceBenchmark.html" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md">Benchmark</a>
+    </nav>
+
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Comparison Cards -->
+      <section aria-label="Recalculation Comparison" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-success rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Incremental Recalculation</h2>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">FinGraph DAG</span>
+          </header>
+          <p id="bench-inc-time" data-design-text-token="headline-lg" class="font-mono text-headline-lg text-success tabular-nums">1.4 ms</p>
+          <p id="bench-inc-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4 affected formulas evaluated</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Full Sheet Recalculation</h2>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm">Brute Force</span>
+          </header>
+          <p id="bench-full-time" data-design-text-token="headline-lg" class="font-mono text-headline-lg text-on-surface tabular-nums">46.8 ms</p>
+          <p id="bench-full-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">1,248 total formulas evaluated</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-indigo-accent rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Measured Speedup</h2>
+            <i data-lucide="zap" class="w-4 h-4 text-accent-text" aria-hidden="true"></i>
+          </header>
+          <p id="bench-speedup" data-design-text-token="headline-lg" class="font-mono text-headline-lg text-accent-text tabular-nums">33.4x</p>
+          <p class="font-body text-body-sm text-on-surface-variant">99.7% formula evaluations skipped</p>
+        </article>
+      </section>
+
+      <!-- Performance Scaling Chart -->
+      <section aria-label="Execution Time Scaling Chart" class="bg-surface-container border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-title text-title-lg text-on-surface text-balance">Execution Time by Workbook Size (ms)</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Lower is faster · Measured across single-cell assumption edits</p>
+          </div>
+          <div class="flex items-center gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface">
+              <span class="w-2.5 h-2.5 rounded-sm bg-success" aria-hidden="true"></span>
+              <span>Incremental (DAG)</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface">
+              <span class="w-2.5 h-2.5 rounded-sm bg-indigo-accent" aria-hidden="true"></span>
+              <span>Full Recalculation</span>
+            </span>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 720 250" class="w-full h-auto" role="img" aria-label="Execution time comparison bar chart">
+          <line x1="60" y1="30" x2="690" y2="30" stroke="#1E293B" stroke-width="1"></line>
+          <line x1="60" y1="90" x2="690" y2="90" stroke="#1E293B" stroke-width="1"></line>
+          <line x1="60" y1="150" x2="690" y2="150" stroke="#1E293B" stroke-width="1"></line>
+          <line x1="60" y1="210" x2="690" y2="210" stroke="#334155" stroke-width="1"></line>
+
+          <text x="50" y="34" fill="#94A3B8" font-family="JetBrains Mono" font-size="11" text-anchor="end">600ms</text>
+          <text x="50" y="94" fill="#94A3B8" font-family="JetBrains Mono" font-size="11" text-anchor="end">400ms</text>
+          <text x="50" y="154" fill="#94A3B8" font-family="JetBrains Mono" font-size="11" text-anchor="end">200ms</text>
+          <text x="50" y="214" fill="#94A3B8" font-family="JetBrains Mono" font-size="11" text-anchor="end">0ms</text>
+
+          <!-- 1k cells -->
+          <rect x="100" y="206" width="28" height="4" rx="2" fill="#10B981"></rect>
+          <rect x="134" y="196" width="28" height="14" rx="2" fill="#6366F1"></rect>
+          <text x="131" y="232" fill="#94A3B8" font-family="JetBrains Mono" font-size="11" text-anchor="middle">1k cells</text>
+
+          <!-- 5k cells -->
+          <rect x="230" y="204" width="28" height="6" rx="2" fill="#10B981"></rect>
+          <rect x="264" y="168" width="28" height="42" rx="2" fill="#6366F1"></rect>
+          <text x="261" y="232" fill="#94A3B8" font-family="JetBrains Mono" font-size="11" text-anchor="middle">5k cells</text>
+
+          <!-- 10k cells -->
+          <rect x="360" y="201" width="28" height="9" rx="2" fill="#10B981"></rect>
+          <rect x="394" y="132" width="28" height="78" rx="2" fill="#6366F1"></rect>
+          <text x="391" y="232" fill="#94A3B8" font-family="JetBrains Mono" font-size="11" text-anchor="middle">10k cells</text>
+
+          <!-- 25k cells -->
+          <rect x="490" y="198" width="28" height="12" rx="2" fill="#10B981"></rect>
+          <rect x="524" y="84" width="28" height="126" rx="2" fill="#6366F1"></rect>
+          <text x="521" y="232" fill="#94A3B8" font-family="JetBrains Mono" font-size="11" text-anchor="middle">25k cells</text>
+
+          <!-- 50k cells -->
+          <rect x="620" y="194" width="28" height="16" rx="2" fill="#10B981"></rect>
+          <rect x="654" y="34" width="28" height="176" rx="2" fill="#6366F1"></rect>
+          <text x="651" y="232" fill="#94A3B8" font-family="JetBrains Mono" font-size="11" text-anchor="middle">50k cells</text>
+        </svg>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const sidebar = document.getElementById('app-sidebar');
+      const btnCollapse = document.getElementById('btn-collapse-sidebar');
+      const btnMobileMenu = document.getElementById('btn-mobile-menu');
+      const mobileNav = document.getElementById('mobile-nav');
+      if (btnCollapse) {
+        btnCollapse.addEventListener('click', () => {
+          sidebar.classList.toggle('w-60');
+          sidebar.classList.toggle('w-16');
+          document.querySelectorAll('.sidebar-label').forEach((el) => el.classList.toggle('hidden'));
+        });
+      }
+      if (btnMobileMenu) {
+        btnMobileMenu.addEventListener('click', () => {
+          mobileNav.classList.toggle('hidden');
+          mobileNav.classList.toggle('flex');
+        });
+      }
+
+      document.getElementById('btn-run-bench').addEventListener('click', () => {
+        const inc = (1.1 + Math.random() * 0.5).toFixed(1);
+        const full = (44.0 + Math.random() * 6.0).toFixed(1);
+        const speedup = (parseFloat(full) / parseFloat(inc)).toFixed(1);
+        document.getElementById('bench-inc-time').textContent = `${inc} ms`;
+        document.getElementById('bench-full-time').textContent = `${full} ms`;
+        document.getElementById('bench-speedup').textContent = `${speedup}x`;
+      });
+    });
+  </script>
+
+
+</body></html>

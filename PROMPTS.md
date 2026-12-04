@@ -1,0 +1,11 @@
+# Stitch prompt
+Design FinGraph, a premium dark responsive financial spreadsheet SaaS. Use navy #0B1120, indigo #6366F1, emerald #10B981, Inter typography. Design a workspace with editable spreadsheet, formula bar, revenue/profit cards, recalculated formula count and actual elapsed time, dependency inspector, what-if slider, workbook save/load and benchmark button. Provide desktop and mobile layouts. Additional screens: workbook library, dependency graph, scenario comparison. Keep keyboard focus and accessible contrast. Export React-compatible UI or design assets; do not replace engine logic.
+
+# Antigravity prompts (run sequentially)
+1. Inspect repository and README. Run npm install and npm test. Preserve the custom parser and dependency graph. Produce a plan and list defects. Never use eval or fabricate metrics.
+2. Integrate Stitch design with existing React state and real engine callbacks. Make grid keyboard accessible and virtualized. Add formula bar, selected cell, errors and mobile scrolling. Run build and browser tests.
+3. Extend engine with comparisons, string literals, lazy IF, VLOOKUP, XLOOKUP, IRR and PMT. Define semantics, add tests before implementation, handle missing references and error propagation. Use SCC detection to distinguish actual cycle members from downstream errors. Move engine into Web Worker; send incremental patches. Avoid full workbook scans per edit.
+4. Add interactive dependency graph, saved what-if scenarios, CSV import/export with formula injection protection, undo/redo and workbook list. Wire every action to real data. Add authentication and per-user ownership if public multi-user use is required.
+5. Validate Express routes and MongoDB persistence. Add API integration tests, rate limits, optimistic concurrency, payload validation. Keep secrets server-side. Verify Vercel routing using actual preview deployment.
+6. Run unit, integration and Playwright tests. Benchmark full recalculation versus incremental using identical inputs, warmups and repeated measurements. Report median/p95 and actual affected count. Test 10000 formulas, long chains, fan-out, cycles and recovery. Fix failures; do not claim unmeasured speedups.
+7. Prepare GitHub README, architecture diagram, demo instructions and Vercel deployment. Verify mobile, desktop and cloud save/load. Document limitations honestly.

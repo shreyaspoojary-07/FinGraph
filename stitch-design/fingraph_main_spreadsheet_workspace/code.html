@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinGraph — Main Spreadsheet Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1120',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'surface-container-low': '#11192B',
+        'surface-container': '#172033',
+        'surface-container-high': '#1E293B',
+        'surface-container-highest': '#273549',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E1B4B',
+        'on-primary-container': '#C7D2FE',
+        'indigo-accent': '#6366F1',
+        'on-indigo-accent': '#05070E',
+        'accent-text': '#818CF8',
+        'secondary': '#334155',
+        'on-secondary': '#F1F5F9',
+        'success': '#10B981',
+        'on-success': '#0B1120',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'error': '#EF4444',
+        'on-error': '#0B1120',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'warning': '#F59E0B',
+        'on-warning': '#0B1120',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FDE68A',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Collapsible Sidebar Navigation -->
+  <aside id="app-sidebar" class="hidden lg:flex flex-col w-60 min-h-[1024px] bg-surface-container-low border-r border-outline-variant shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-16 px-gutter-md flex items-center justify-between border-b border-outline-variant">
+      <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm overflow-hidden">
+        <span class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary shrink-0">
+          <i data-lucide="git-fork" class="w-4 h-4" aria-hidden="true"></i>
+        </span>
+        <span class="sidebar-label font-headline text-title-lg text-on-surface tracking-tight">FinGraph</span>
+      </a>
+      <button id="btn-collapse-sidebar" type="button" aria-label="Toggle sidebar" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container">
+        <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="p-gutter-sm flex-1 flex flex-col gap-gutter-xs">
+      <div class="sidebar-label px-gutter-sm py-gutter-xs font-label text-label-sm text-on-surface-variant uppercase">Workspace</div>
+      <a href="../workspace/SpreadsheetWorkspace.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container border border-indigo-accent font-label text-label-md">
+        <i data-lucide="table-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Spreadsheet</span>
+      </a>
+      <a href="../dependency-graph/DependencyGraph.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="network" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Dependency Graph</span>
+      </a>
+      <a href="../analytics/FinancialAnalyticsDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Analytics</span>
+      </a>
+      <a href="../scenarios/WhatIfScenarioAnalysis.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">What-If Scenarios</span>
+      </a>
+      <a href="../benchmark/PerformanceBenchmark.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="gauge" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Benchmark</span>
+      </a>
+    </div>
+
+    <div class="p-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+      <div class="sidebar-label px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline">
+        <div class="font-label text-label-sm text-on-surface-variant">Active Model</div>
+        <div class="font-mono text-mono-sm text-on-surface truncate">Q4_FY26_SaaS_Model.fg</div>
+      </div>
+      <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="home" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Landing Page</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-16 px-gutter-md lg:px-gutter-lg bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <button id="btn-mobile-menu" type="button" aria-label="Open navigation" class="lg:hidden w-9 h-9 rounded bg-surface-container border border-outline flex items-center justify-center text-on-surface">
+          <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+        <h1 class="font-headline text-title-lg text-on-surface truncate">Main Spreadsheet Workspace</h1>
+        <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container border border-success font-label text-label-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span>Engine Ready</span>
+        </span>
+      </div>
+
+      <!-- Workspace Action Buttons -->
+      <div class="flex items-center gap-gutter-sm flex-wrap">
+        <button id="btn-save" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-surface-container text-on-surface border border-outline font-label text-label-md hover:bg-surface-container-high transition-colors duration-state-change">
+          <i data-lucide="save" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          <span>Save</span>
+        </button>
+        <button id="btn-load" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-surface-container text-on-surface border border-outline font-label text-label-md hover:bg-surface-container-high transition-colors duration-state-change">
+          <i data-lucide="folder-open" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          <span>Load</span>
+        </button>
+        <button id="btn-export" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-surface-container text-on-surface border border-outline font-label text-label-md hover:bg-surface-container-high transition-colors duration-state-change">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          <span>Export</span>
+        </button>
+        <a href="../benchmark/PerformanceBenchmark.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md hover:bg-indigo-accent transition-colors duration-state-change">
+          <i data-lucide="gauge" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>Benchmark</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Mobile Drawer Nav -->
+    <nav id="mobile-nav" class="hidden lg:hidden bg-surface-container-low border-b border-outline px-gutter-md py-gutter-sm flex-col gap-gutter-xs">
+      <a href="../workspace/SpreadsheetWorkspace.html" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md">Spreadsheet</a>
+      <a href="../dependency-graph/DependencyGraph.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Dependency Graph</a>
+      <a href="../analytics/FinancialAnalyticsDashboard.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Analytics</a>
+      <a href="../scenarios/WhatIfScenarioAnalysis.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">What-If Scenarios</a>
+      <a href="../benchmark/PerformanceBenchmark.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Benchmark</a>
+    </nav>
+
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+      <!-- KPI Summary Cards -->
+      <section aria-label="Model KPIs" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Revenue</h2>
+            <i data-lucide="dollar-sign" class="w-4 h-4 text-accent-text" aria-hidden="true"></i>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p id="kpi-revenue" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">$4,820,000</p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">+14.2%</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Net Profit</h2>
+            <i data-lucide="trending-up" class="w-4 h-4 text-success" aria-hidden="true"></i>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <p id="kpi-profit" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">$1,368,880</p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">28.4%</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Recalculated Cells</h2>
+            <i data-lucide="git-commit-horizontal" class="w-4 h-4 text-success" aria-hidden="true"></i>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p id="kpi-recalc" data-design-text-token="headline-md" class="font-headline text-headline-md text-success tabular-nums">4 / 142</p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Incremental</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Execution Time</h2>
+            <i data-lucide="timer" class="w-4 h-4 text-accent-text" aria-hidden="true"></i>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p id="kpi-time" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">1.4 ms</p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">vs 46.8 ms full</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Formula Bar -->
+      <section aria-label="Formula Bar" class="bg-surface-container border border-outline rounded-lg p-gutter-sm flex flex-wrap items-center gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant px-gutter-xs">Cell</span>
+          <span id="formula-cell-addr" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-indigo-accent font-mono text-mono-md text-accent-text min-w-12 text-center">D6</span>
+        </div>
+        <div class="h-5 w-px bg-outline-variant"></div>
+        <span class="font-mono text-mono-md text-on-surface-variant px-gutter-xs">fx</span>
+        <input id="formula-input" type="text" value="=D4-D5" aria-label="Cell formula input" class="flex-1 min-w-48 bg-surface-container-low border border-outline rounded px-gutter-sm py-gutter-xs font-mono text-mono-md text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-indigo-accent">
+        <button id="btn-apply-formula" type="button" class="px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md hover:bg-indigo-accent transition-colors duration-state-change">
+          Apply
+        </button>
+      </section>
+
+      <!-- Workspace Grid + Dependency Inspector -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-md items-start">
+        <!-- Spreadsheet Grid -->
+        <section aria-label="Financial Spreadsheet" class="xl:col-span-8 bg-surface-container border border-outline rounded-lg overflow-hidden">
+          <div class="px-gutter-md py-gutter-sm bg-surface-container-low border-b border-outline flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md">
+              <span class="font-title text-title-md text-on-surface">FY26 P&amp;L Schedule</span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-success">
+                <span class="w-2 h-2 rounded-sm bg-success" aria-hidden="true"></span>
+                <span>Recalculated</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-error">
+                <span class="w-2 h-2 rounded-sm bg-error" aria-hidden="true"></span>
+                <span>Circular Error</span>
+              </span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant">Click any value cell to edit</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table id="spreadsheet-table" class="w-full border-collapse text-left">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline">
+                  <th class="w-10 px-gutter-sm py-gutter-xs border-r border-outline font-mono text-mono-sm text-on-surface-variant text-center"></th>
+                  <th class="px-gutter-md py-gutter-xs border-r border-outline font-mono text-mono-sm text-on-surface-variant">A</th>
+                  <th class="px-gutter-md py-gutter-xs border-r border-outline font-mono text-mono-sm text-on-surface-variant text-right">B (Q1)</th>
+                  <th class="px-gutter-md py-gutter-xs border-r border-outline font-mono text-mono-sm text-on-surface-variant text-right">C (Q2)</th>
+                  <th class="px-gutter-md py-gutter-xs border-r border-outline font-mono text-mono-sm text-on-surface-variant text-right">D (Q3)</th>
+                  <th class="px-gutter-md py-gutter-xs font-mono text-mono-sm text-on-surface-variant text-right">E (FY Total)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant font-mono text-mono-sm">
+                <!-- Row 1 -->
+                <tr>
+                  <td class="px-gutter-sm py-gutter-sm border-r border-outline bg-surface-container-low text-on-surface-variant text-center">1</td>
+                  <td class="px-gutter-md py-gutter-sm border-r border-outline-variant font-body text-body-sm text-on-surface">Subscription Revenue</td>
+                  <td data-cell="B1" data-formula="1050000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$1,050,000</td>
+                  <td data-cell="C1" data-formula="1180000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$1,180,000</td>
+                  <td data-cell="D1" data-formula="1310000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$1,310,000</td>
+                  <td data-cell="E1" data-formula="=B1+C1+D1" class="sheet-cell px-gutter-md py-gutter-sm text-right tabular-nums text-accent-text cursor-pointer hover:bg-surface-container-high">$3,540,000</td>
+                </tr>
+                <!-- Row 2 -->
+                <tr>
+                  <td class="px-gutter-sm py-gutter-sm border-r border-outline bg-surface-container-low text-on-surface-variant text-center">2</td>
+                  <td class="px-gutter-md py-gutter-sm border-r border-outline-variant font-body text-body-sm text-on-surface">Enterprise Services</td>
+                  <td data-cell="B2" data-formula="390000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$390,000</td>
+                  <td data-cell="C2" data-formula="425000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$425,000</td>
+                  <td data-cell="D2" data-formula="465000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$465,000</td>
+                  <td data-cell="E2" data-formula="=B2+C2+D2" class="sheet-cell px-gutter-md py-gutter-sm text-right tabular-nums text-accent-text cursor-pointer hover:bg-surface-container-high">$1,280,000</td>
+                </tr>
+                <!-- Row 3 -->
+                <tr>
+                  <td class="px-gutter-sm py-gutter-sm border-r border-outline bg-surface-container-low text-on-surface-variant text-center">3</td>
+                  <td class="px-gutter-md py-gutter-sm border-r border-outline-variant font-body text-body-sm text-on-surface font-semibold">Total Revenue</td>
+                  <td data-cell="B3" data-formula="=B1+B2" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums font-semibold cursor-pointer hover:bg-surface-container-high">$1,440,000</td>
+                  <td data-cell="C3" data-formula="=C1+C2" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums font-semibold cursor-pointer hover:bg-surface-container-high">$1,605,000</td>
+                  <td data-cell="D3" data-formula="=D1+D2" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums font-semibold cursor-pointer hover:bg-surface-container-high">$1,775,000</td>
+                  <td data-cell="E3" data-formula="=E1+E2" class="sheet-cell px-gutter-md py-gutter-sm text-right tabular-nums font-semibold bg-success-container/35 text-success cursor-pointer">$4,820,000</td>
+                </tr>
+                <!-- Row 4 -->
+                <tr>
+                  <td class="px-gutter-sm py-gutter-sm border-r border-outline bg-surface-container-low text-on-surface-variant text-center">4</td>
+                  <td class="px-gutter-md py-gutter-sm border-r border-outline-variant font-body text-body-sm text-on-surface">Cost of Goods Sold</td>
+                  <td data-cell="B4" data-formula="403200" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$403,200</td>
+                  <td data-cell="C4" data-formula="433350" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$433,350</td>
+                  <td data-cell="D4" data-formula="469570" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$469,570</td>
+                  <td data-cell="E4" data-formula="=B4+C4+D4" class="sheet-cell px-gutter-md py-gutter-sm text-right tabular-nums text-accent-text cursor-pointer hover:bg-surface-container-high">$1,306,120</td>
+                </tr>
+                <!-- Row 5 -->
+                <tr>
+                  <td class="px-gutter-sm py-gutter-sm border-r border-outline bg-surface-container-low text-on-surface-variant text-center">5</td>
+                  <td class="px-gutter-md py-gutter-sm border-r border-outline-variant font-body text-body-sm text-on-surface">Operating Expenses</td>
+                  <td data-cell="B5" data-formula="685000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$685,000</td>
+                  <td data-cell="C5" data-formula="715000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$715,000</td>
+                  <td data-cell="D5" data-formula="745000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums cursor-pointer hover:bg-surface-container-high">$745,000</td>
+                  <td data-cell="E5" data-formula="=B5+C5+D5" class="sheet-cell px-gutter-md py-gutter-sm text-right tabular-nums text-accent-text cursor-pointer hover:bg-surface-container-high">$2,145,000</td>
+                </tr>
+                <!-- Row 6 -->
+                <tr>
+                  <td class="px-gutter-sm py-gutter-sm border-r border-outline bg-surface-container-low text-on-surface-variant text-center">6</td>
+                  <td class="px-gutter-md py-gutter-sm border-r border-outline-variant font-body text-body-sm text-on-surface font-semibold">Net Profit</td>
+                  <td data-cell="B6" data-formula="=B3-B4-B5" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums font-semibold bg-success-container/35 text-success cursor-pointer">$351,800</td>
+                  <td data-cell="C6" data-formula="=C3-C4-C5" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums font-semibold bg-success-container/35 text-success cursor-pointer">$456,650</td>
+                  <td data-cell="D6" data-formula="=D3-D4-D5" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums font-semibold bg-success-container/35 text-success ring-1 ring-inset ring-indigo-accent cursor-pointer">$560,430</td>
+                  <td data-cell="E6" data-formula="=E3-E4-E5" class="sheet-cell px-gutter-md py-gutter-sm text-right tabular-nums font-semibold bg-success-container/35 text-success cursor-pointer">$1,368,880</td>
+                </tr>
+                <!-- Row 7: Circular Reference Demo -->
+                <tr>
+                  <td class="px-gutter-sm py-gutter-sm border-r border-outline bg-surface-container-low text-on-surface-variant text-center">7</td>
+                  <td class="px-gutter-md py-gutter-sm border-r border-outline-variant font-body text-body-sm text-on-error-container">Debt Interest Reserve</td>
+                  <td data-cell="B7" data-formula="=C7*0.06" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums bg-error-container/70 text-on-error-container font-semibold cursor-pointer">#CIRC!</td>
+                  <td data-cell="C7" data-formula="=B7+12000" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums bg-error-container/70 text-on-error-container font-semibold cursor-pointer">#CIRC!</td>
+                  <td data-cell="D7" data-formula="0" class="sheet-cell px-gutter-md py-gutter-sm border-r border-outline-variant text-right tabular-nums text-on-surface-variant cursor-pointer">$0</td>
+                  <td data-cell="E7" data-formula="=B7+C7+D7" class="sheet-cell px-gutter-md py-gutter-sm text-right tabular-nums bg-error-container/70 text-on-error-container font-semibold cursor-pointer">#CIRC!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Dependency Inspector Panel -->
+        <aside aria-label="Dependency Inspector" class="xl:col-span-4 bg-surface-container border border-outline rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <i data-lucide="git-branch" class="w-4 h-4 text-accent-text" aria-hidden="true"></i>
+              <h2 class="font-title text-title-md text-on-surface">Dependency Inspector</h2>
+            </div>
+            <span id="inspector-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-indigo-accent font-mono text-mono-sm">D6</span>
+          </div>
+
+          <!-- Selected Cell Details -->
+          <div class="flex flex-col gap-gutter-xs bg-surface-container-low border border-outline-variant rounded p-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant">Formula</span>
+              <span id="inspector-status" class="font-label text-label-sm text-success">Recalculated (0.3 ms)</span>
+            </div>
+            <code id="inspector-formula" class="font-mono text-mono-md text-on-surface">=D3-D4-D5</code>
+          </div>
+
+          <!-- Precedents -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md text-on-surface-variant">Precedents (Inputs)</h3>
+            <ul id="inspector-precedents" class="flex flex-col gap-gutter-xs">
+              <li class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm">
+                <span class="text-accent-text">D3 · Total Revenue</span>
+                <span class="text-on-surface tabular-nums">$1,775,000</span>
+              </li>
+              <li class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm">
+                <span class="text-accent-text">D4 · COGS</span>
+                <span class="text-on-surface tabular-nums">$469,570</span>
+              </li>
+              <li class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm">
+                <span class="text-accent-text">D5 · OpEx</span>
+                <span class="text-on-surface tabular-nums">$745,000</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Circular Reference Error Alert -->
+          <div class="rounded-lg bg-error-container border border-error p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs text-on-error-container">
+              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-label-md">Circular Reference Detected</span>
+            </div>
+            <p class="font-body text-body-sm text-on-error-container">
+              Cycle path: <span class="font-mono">B7 → C7 → B7</span>. Break dependency in <span class="font-mono">B7</span> or <span class="font-mono">C7</span> to restore convergence.
+            </p>
+            <a href="../dependency-graph/DependencyGraph.html" class="self-start font-label text-label-sm text-on-error-container underline hover:text-on-surface">
+              View cycle in Dependency Graph
+            </a>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const sidebar = document.getElementById('app-sidebar');
+      const btnCollapse = document.getElementById('btn-collapse-sidebar');
+      const btnMobileMenu = document.getElementById('btn-mobile-menu');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      if (btnCollapse) {
+        btnCollapse.addEventListener('click', () => {
+          sidebar.classList.toggle('w-60');
+          sidebar.classList.toggle('w-16');
+          document.querySelectorAll('.sidebar-label').forEach((el) => el.classList.toggle('hidden'));
+        });
+      }
+      if (btnMobileMenu) {
+        btnMobileMenu.addEventListener('click', () => {
+          mobileNav.classList.toggle('hidden');
+          mobileNav.classList.toggle('flex');
+        });
+      }
+
+      const cells = document.querySelectorAll('.sheet-cell');
+      const addrEl = document.getElementById('formula-cell-addr');
+      const formulaInput = document.getElementById('formula-input');
+      const inspBadge = document.getElementById('inspector-badge');
+      const inspFormula = document.getElementById('inspector-formula');
+      const inspStatus = document.getElementById('inspector-status');
+
+      cells.forEach((cell) => {
+        cell.addEventListener('click', () => {
+          cells.forEach((c) => c.classList.remove('ring-1', 'ring-inset', 'ring-indigo-accent'));
+          cell.classList.add('ring-1', 'ring-inset', 'ring-indigo-accent');
+          const addr = cell.dataset.cell;
+          const formula = cell.dataset.formula;
+          addrEl.textContent = addr;
+          formulaInput.value = formula;
+          inspBadge.textContent = addr;
+          inspFormula.textContent = formula;
+          if (cell.textContent.includes('#CIRC!')) {
+            inspStatus.textContent = 'Circular Error';
+            inspStatus.className = 'font-label text-label-sm text-error';
+          } else {
+            inspStatus.textContent = 'Recalculated (0.3 ms)';
+            inspStatus.className = 'font-label text-label-sm text-success';
+          }
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

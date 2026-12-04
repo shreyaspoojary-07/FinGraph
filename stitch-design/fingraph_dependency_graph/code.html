@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinGraph — Dependency Graph</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1120',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'surface-container-low': '#11192B',
+        'surface-container': '#172033',
+        'surface-container-high': '#1E293B',
+        'surface-container-highest': '#273549',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E1B4B',
+        'on-primary-container': '#C7D2FE',
+        'indigo-accent': '#6366F1',
+        'on-indigo-accent': '#05070E',
+        'accent-text': '#818CF8',
+        'secondary': '#334155',
+        'on-secondary': '#F1F5F9',
+        'success': '#10B981',
+        'on-success': '#0B1120',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'error': '#EF4444',
+        'on-error': '#0B1120',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'warning': '#F59E0B',
+        'on-warning': '#0B1120',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FDE68A',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Collapsible Sidebar Navigation -->
+  <aside id="app-sidebar" class="hidden lg:flex flex-col w-60 min-h-[1024px] bg-surface-container-low border-r border-outline-variant shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-16 px-gutter-md flex items-center justify-between border-b border-outline-variant">
+      <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm overflow-hidden">
+        <span class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary shrink-0">
+          <i data-lucide="git-fork" class="w-4 h-4" aria-hidden="true"></i>
+        </span>
+        <span class="sidebar-label font-headline text-title-lg text-on-surface tracking-tight">FinGraph</span>
+      </a>
+      <button id="btn-collapse-sidebar" type="button" aria-label="Toggle sidebar" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container">
+        <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="p-gutter-sm flex-1 flex flex-col gap-gutter-xs">
+      <div class="sidebar-label px-gutter-sm py-gutter-xs font-label text-label-sm text-on-surface-variant uppercase">Workspace</div>
+      <a href="../workspace/SpreadsheetWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="table-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Spreadsheet</span>
+      </a>
+      <a href="../dependency-graph/DependencyGraph.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container border border-indigo-accent font-label text-label-md">
+        <i data-lucide="network" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Dependency Graph</span>
+      </a>
+      <a href="../analytics/FinancialAnalyticsDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Analytics</span>
+      </a>
+      <a href="../scenarios/WhatIfScenarioAnalysis.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">What-If Scenarios</span>
+      </a>
+      <a href="../benchmark/PerformanceBenchmark.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="gauge" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Benchmark</span>
+      </a>
+    </div>
+
+    <div class="p-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+      <div class="sidebar-label px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline">
+        <div class="font-label text-label-sm text-on-surface-variant">Active Model</div>
+        <div class="font-mono text-mono-sm text-on-surface truncate">Q4_FY26_SaaS_Model.fg</div>
+      </div>
+      <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="home" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Landing Page</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-16 px-gutter-md lg:px-gutter-lg bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <button id="btn-mobile-menu" type="button" aria-label="Open navigation" class="lg:hidden w-9 h-9 rounded bg-surface-container border border-outline flex items-center justify-center text-on-surface">
+          <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+        <h1 class="font-headline text-title-lg text-on-surface truncate">Dependency Graph</h1>
+      </div>
+
+      <!-- Zoom & Pan Controls -->
+      <div class="flex items-center gap-gutter-sm">
+        <span id="zoom-readout" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">100%</span>
+        <button id="btn-zoom-out" type="button" aria-label="Zoom out" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface border border-outline hover:bg-surface-container-high">
+          <i data-lucide="zoom-out" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+        <button id="btn-zoom-in" type="button" aria-label="Zoom in" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface border border-outline hover:bg-surface-container-high">
+          <i data-lucide="zoom-in" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+        <button id="btn-zoom-reset" type="button" class="px-gutter-sm py-gutter-xs rounded bg-surface-container text-on-surface border border-outline font-label text-label-md hover:bg-surface-container-high">
+          Reset View
+        </button>
+      </div>
+    </header>
+
+    <nav id="mobile-nav" class="hidden lg:hidden bg-surface-container-low border-b border-outline px-gutter-md py-gutter-sm flex-col gap-gutter-xs">
+      <a href="../workspace/SpreadsheetWorkspace.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Spreadsheet</a>
+      <a href="../dependency-graph/DependencyGraph.html" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md">Dependency Graph</a>
+      <a href="../analytics/FinancialAnalyticsDashboard.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Analytics</a>
+      <a href="../scenarios/WhatIfScenarioAnalysis.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">What-If Scenarios</a>
+      <a href="../benchmark/PerformanceBenchmark.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Benchmark</a>
+    </nav>
+
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Legend & Summary Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md bg-surface-container border border-outline rounded-lg px-gutter-md py-gutter-sm">
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface">
+            <span class="w-3 h-3 rounded-full bg-success" aria-hidden="true"></span>
+            <span>Recalculated Node (4)</span>
+          </span>
+          <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface">
+            <span class="w-3 h-3 rounded-full bg-error" aria-hidden="true"></span>
+            <span>Circular Dependency (2)</span>
+          </span>
+          <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-variant">
+            <span class="w-3 h-3 rounded-full bg-secondary border border-outline" aria-hidden="true"></span>
+            <span>Cached / Unchanged (3)</span>
+          </span>
+        </div>
+        <span class="font-mono text-mono-sm text-on-surface-variant">Drag canvas to pan · Click node to inspect</span>
+      </div>
+
+      <!-- Interactive Directed Graph Canvas -->
+      <section aria-label="Directed Dependency Graph" class="relative bg-surface-container-low border border-outline rounded-xl overflow-hidden min-h-96 flex-1">
+        <div id="graph-viewport" class="w-full min-h-96 cursor-grab active:cursor-grabbing select-none p-gutter-lg">
+          <svg id="dag-svg" viewBox="0 0 920 460" class="w-full h-auto">
+            <defs>
+              <marker id="arrow-emerald" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#10B981"></path>
+              </marker>
+              <marker id="arrow-slate" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#64748B"></path>
+              </marker>
+              <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#EF4444"></path>
+              </marker>
+            </defs>
+
+            <!-- Directed Edges -->
+            <line x1="170" y1="90" x2="340" y2="140" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-emerald)"></line>
+            <line x1="170" y1="210" x2="340" y2="160" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-emerald)"></line>
+            <line x1="480" y1="150" x2="640" y2="195" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-emerald)"></line>
+            <line x1="170" y1="330" x2="340" y2="280" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow-slate)"></line>
+            <line x1="480" y1="270" x2="640" y2="215" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow-slate)"></line>
+
+            <!-- Circular Dependency Edges -->
+            <path d="M 350 385 Q 460 350 570 385" fill="none" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arrow-red)"></path>
+            <path d="M 570 415 Q 460 450 350 415" fill="none" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arrow-red)"></path>
+
+            <!-- Node D1 (Input, Recalculated) -->
+            <g class="graph-node cursor-pointer" data-id="D1" data-formula="1310000" data-value="$1,310,000" data-state="Recalculated Input">
+              <rect x="30" y="60" width="140" height="60" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="2"></rect>
+              <text x="44" y="84" fill="#A7F3D0" font-family="JetBrains Mono" font-size="12" font-weight="600">D1 · Sub. Rev</text>
+              <text x="44" y="106" fill="#F1F5F9" font-family="JetBrains Mono" font-size="13">$1,310,000</text>
+            </g>
+
+            <!-- Node D2 (Input, Recalculated) -->
+            <g class="graph-node cursor-pointer" data-id="D2" data-formula="465000" data-value="$465,000" data-state="Recalculated Input">
+              <rect x="30" y="180" width="140" height="60" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="2"></rect>
+              <text x="44" y="204" fill="#A7F3D0" font-family="JetBrains Mono" font-size="12" font-weight="600">D2 · Services</text>
+              <text x="44" y="226" fill="#F1F5F9" font-family="JetBrains Mono" font-size="13">$465,000</text>
+            </g>
+
+            <!-- Node D5 (Cached) -->
+            <g class="graph-node cursor-pointer" data-id="D5" data-formula="745000" data-value="$745,000" data-state="Cached (Unchanged)">
+              <rect x="30" y="300" width="140" height="60" rx="8" fill="#172033" stroke="#334155" stroke-width="1.5"></rect>
+              <text x="44" y="324" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" font-weight="600">D5 · OpEx</text>
+              <text x="44" y="346" fill="#F1F5F9" font-family="JetBrains Mono" font-size="13">$745,000</text>
+            </g>
+
+            <!-- Node D3 (Recalculated) -->
+            <g class="graph-node cursor-pointer" data-id="D3" data-formula="=D1+D2" data-value="$1,775,000" data-state="Recalculated">
+              <rect x="340" y="120" width="140" height="60" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="2"></rect>
+              <text x="354" y="144" fill="#A7F3D0" font-family="JetBrains Mono" font-size="12" font-weight="600">D3 · Q3 Revenue</text>
+              <text x="354" y="166" fill="#F1F5F9" font-family="JetBrains Mono" font-size="13">$1,775,000</text>
+            </g>
+
+            <!-- Node D4 (Cached) -->
+            <g class="graph-node cursor-pointer" data-id="D4" data-formula="469570" data-value="$469,570" data-state="Cached (Unchanged)">
+              <rect x="340" y="240" width="140" height="60" rx="8" fill="#172033" stroke="#334155" stroke-width="1.5"></rect>
+              <text x="354" y="264" fill="#94A3B8" font-family="JetBrains Mono" font-size="12" font-weight="600">D4 · Q3 COGS</text>
+              <text x="354" y="286" fill="#F1F5F9" font-family="JetBrains Mono" font-size="13">$469,570</text>
+            </g>
+
+            <!-- Node D6 (Recalculated Output) -->
+            <g class="graph-node cursor-pointer" data-id="D6" data-formula="=D3-D4-D5" data-value="$560,430" data-state="Recalculated">
+              <rect x="640" y="175" width="160" height="64" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="2"></rect>
+              <text x="654" y="200" fill="#A7F3D0" font-family="JetBrains Mono" font-size="12" font-weight="600">D6 · Net Profit</text>
+              <text x="654" y="222" fill="#F1F5F9" font-family="JetBrains Mono" font-size="14" font-weight="600">$560,430</text>
+            </g>
+
+            <!-- Circular Node B7 -->
+            <g class="graph-node cursor-pointer" data-id="B7" data-formula="=C7*0.06" data-value="#CIRC!" data-state="Circular Error">
+              <rect x="210" y="370" width="140" height="60" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="2"></rect>
+              <text x="224" y="394" fill="#FECACA" font-family="JetBrains Mono" font-size="12" font-weight="600">B7 · Interest</text>
+              <text x="224" y="416" fill="#EF4444" font-family="JetBrains Mono" font-size="13" font-weight="600">#CIRC! Error</text>
+            </g>
+
+            <!-- Circular Node C7 -->
+            <g class="graph-node cursor-pointer" data-id="C7" data-formula="=B7+12000" data-value="#CIRC!" data-state="Circular Error">
+              <rect x="570" y="370" width="140" height="60" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="2"></rect>
+              <text x="584" y="394" fill="#FECACA" font-family="JetBrains Mono" font-size="12" font-weight="600">C7 · Reserve</text>
+              <text x="584" y="416" fill="#EF4444" font-family="JetBrains Mono" font-size="13" font-weight="600">#CIRC! Error</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Selected Node Detail Strip -->
+      <section aria-label="Selected Node Details" class="bg-surface-container border border-outline rounded-lg p-gutter-md grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
+        <div>
+          <span class="font-label text-label-sm text-on-surface-variant">Selected Node</span>
+          <p id="node-id" class="font-mono text-title-md text-accent-text">D6</p>
+        </div>
+        <div>
+          <span class="font-label text-label-sm text-on-surface-variant">Formula</span>
+          <p id="node-formula" class="font-mono text-mono-md text-on-surface">=D3-D4-D5</p>
+        </div>
+        <div>
+          <span class="font-label text-label-sm text-on-surface-variant">Evaluated Value</span>
+          <p id="node-value" class="font-mono text-title-md text-on-surface tabular-nums">$560,430</p>
+        </div>
+        <div>
+          <span class="font-label text-label-sm text-on-surface-variant">Graph State</span>
+          <p id="node-state" class="font-label text-label-lg text-success">Recalculated</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const sidebar = document.getElementById('app-sidebar');
+      const btnCollapse = document.getElementById('btn-collapse-sidebar');
+      const btnMobileMenu = document.getElementById('btn-mobile-menu');
+      const mobileNav = document.getElementById('mobile-nav');
+      if (btnCollapse) {
+        btnCollapse.addEventListener('click', () => {
+          sidebar.classList.toggle('w-60');
+          sidebar.classList.toggle('w-16');
+          document.querySelectorAll('.sidebar-label').forEach((el) => el.classList.toggle('hidden'));
+        });
+      }
+      if (btnMobileMenu) {
+        btnMobileMenu.addEventListener('click', () => {
+          mobileNav.classList.toggle('hidden');
+          mobileNav.classList.toggle('flex');
+        });
+      }
+
+      let scale = 1;
+      const svg = document.getElementById('dag-svg');
+      const zoomReadout = document.getElementById('zoom-readout');
+
+      function applyZoom() {
+        svg.style.transform = `scale(${scale})`;
+        svg.style.transformOrigin = 'center center';
+        zoomReadout.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        scale = Math.min(1.6, +(scale + 0.15).toFixed(2));
+        applyZoom();
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        scale = Math.max(0.6, +(scale - 0.15).toFixed(2));
+        applyZoom();
+      });
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+        scale = 1;
+        applyZoom();
+      });
+
+      document.querySelectorAll('.graph-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          document.getElementById('node-id').textContent = node.dataset.id;
+          document.getElementById('node-formula').textContent = node.dataset.formula;
+          document.getElementById('node-value').textContent = node.dataset.value;
+          const stateEl = document.getElementById('node-state');
+          stateEl.textContent = node.dataset.state;
+          if (node.dataset.state.includes('Circular')) {
+            stateEl.className = 'font-label text-label-lg text-error';
+          } else if (node.dataset.state.includes('Recalculated')) {
+            stateEl.className = 'font-label text-label-lg text-success';
+          } else {
+            stateEl.className = 'font-label text-label-lg text-on-surface-variant';
+          }
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

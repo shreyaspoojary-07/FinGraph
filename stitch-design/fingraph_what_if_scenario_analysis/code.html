@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinGraph — What-If Scenario Analysis</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1120',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'surface-container-low': '#11192B',
+        'surface-container': '#172033',
+        'surface-container-high': '#1E293B',
+        'surface-container-highest': '#273549',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E1B4B',
+        'on-primary-container': '#C7D2FE',
+        'indigo-accent': '#6366F1',
+        'on-indigo-accent': '#05070E',
+        'accent-text': '#818CF8',
+        'secondary': '#334155',
+        'on-secondary': '#F1F5F9',
+        'success': '#10B981',
+        'on-success': '#0B1120',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'error': '#EF4444',
+        'on-error': '#0B1120',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'warning': '#F59E0B',
+        'on-warning': '#0B1120',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FDE68A',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Collapsible Sidebar Navigation -->
+  <aside id="app-sidebar" class="hidden lg:flex flex-col w-60 min-h-[1024px] bg-surface-container-low border-r border-outline-variant shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-16 px-gutter-md flex items-center justify-between border-b border-outline-variant">
+      <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm overflow-hidden">
+        <span class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary shrink-0">
+          <i data-lucide="git-fork" class="w-4 h-4" aria-hidden="true"></i>
+        </span>
+        <span class="sidebar-label font-headline text-title-lg text-on-surface tracking-tight">FinGraph</span>
+      </a>
+      <button id="btn-collapse-sidebar" type="button" aria-label="Toggle sidebar" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container">
+        <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="p-gutter-sm flex-1 flex flex-col gap-gutter-xs">
+      <div class="sidebar-label px-gutter-sm py-gutter-xs font-label text-label-sm text-on-surface-variant uppercase">Workspace</div>
+      <a href="../workspace/SpreadsheetWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="table-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Spreadsheet</span>
+      </a>
+      <a href="../dependency-graph/DependencyGraph.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="network" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Dependency Graph</span>
+      </a>
+      <a href="../analytics/FinancialAnalyticsDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Analytics</span>
+      </a>
+      <a href="../scenarios/WhatIfScenarioAnalysis.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container border border-indigo-accent font-label text-label-md">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">What-If Scenarios</span>
+      </a>
+      <a href="../benchmark/PerformanceBenchmark.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="gauge" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Benchmark</span>
+      </a>
+    </div>
+
+    <div class="p-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+      <div class="sidebar-label px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline">
+        <div class="font-label text-label-sm text-on-surface-variant">Active Model</div>
+        <div class="font-mono text-mono-sm text-on-surface truncate">Q4_FY26_SaaS_Model.fg</div>
+      </div>
+      <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md">
+        <i data-lucide="home" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span class="sidebar-label">Landing Page</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-16 px-gutter-md lg:px-gutter-lg bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <button id="btn-mobile-menu" type="button" aria-label="Open navigation" class="lg:hidden w-9 h-9 rounded bg-surface-container border border-outline flex items-center justify-center text-on-surface">
+          <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+        <h1 class="font-headline text-title-lg text-on-surface truncate">What-If Scenario Analysis</h1>
+      </div>
+
+      <!-- Scenario Tabs -->
+      <div role="tablist" aria-label="Scenario presets" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-lg bg-surface-container border border-outline">
+        <button id="preset-base" role="tab" aria-selected="true" class="scenario-tab px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md">Base</button>
+        <button id="preset-opt" role="tab" aria-selected="false" class="scenario-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-md">Optimistic</button>
+        <button id="preset-pess" role="tab" aria-selected="false" class="scenario-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-md">Pessimistic</button>
+      </div>
+    </header>
+
+    <nav id="mobile-nav" class="hidden lg:hidden bg-surface-container-low border-b border-outline px-gutter-md py-gutter-sm flex-col gap-gutter-xs">
+      <a href="../workspace/SpreadsheetWorkspace.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Spreadsheet</a>
+      <a href="../dependency-graph/DependencyGraph.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Dependency Graph</a>
+      <a href="../analytics/FinancialAnalyticsDashboard.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Analytics</a>
+      <a href="../scenarios/WhatIfScenarioAnalysis.html" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md">What-If Scenarios</a>
+      <a href="../benchmark/PerformanceBenchmark.html" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-md">Benchmark</a>
+    </nav>
+
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <!-- Interactive Sliders Panel -->
+      <section aria-label="Financial Assumptions" class="lg:col-span-5 flex flex-col gap-gutter-md">
+        <div class="bg-surface-container border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+          <div>
+            <h2 class="font-title text-title-lg text-on-surface">Model Assumptions</h2>
+            <p class="font-body text-body-sm text-on-surface-variant text-balance">Adjust drivers to recompute downstream outcomes in real time.</p>
+          </div>
+
+          <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Revenue Growth Rate</span>
+              <span id="val-growth" data-design-text-token="mono-md" class="font-mono text-mono-md text-accent-text tabular-nums">+14.2%</span>
+            </div>
+            <input id="slider-growth" type="range" min="-5" max="40" value="14.2" step="0.5" class="w-full h-2 bg-surface-container-highest rounded-full appearance-none cursor-pointer accent-indigo-accent">
+          </label>
+
+          <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Gross Margin Target</span>
+              <span id="val-margin" data-design-text-token="mono-md" class="font-mono text-mono-md text-accent-text tabular-nums">72.9%</span>
+            </div>
+            <input id="slider-margin" type="range" min="55" max="85" value="72.9" step="0.5" class="w-full h-2 bg-surface-container-highest rounded-full appearance-none cursor-pointer accent-indigo-accent">
+          </label>
+
+          <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">OpEx Ratio (% of Revenue)</span>
+              <span id="val-opex" data-design-text-token="mono-md" class="font-mono text-mono-md text-accent-text tabular-nums">44.5%</span>
+            </div>
+            <input id="slider-opex" type="range" min="30" max="65" value="44.5" step="0.5" class="w-full h-2 bg-surface-container-highest rounded-full appearance-none cursor-pointer accent-indigo-accent">
+          </label>
+
+          <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Monthly Logo Churn</span>
+              <span id="val-churn" data-design-text-token="mono-md" class="font-mono text-mono-md text-accent-text tabular-nums">1.8%</span>
+            </div>
+            <input id="slider-churn" type="range" min="0.5" max="5.0" value="1.8" step="0.1" class="w-full h-2 bg-surface-container-highest rounded-full appearance-none cursor-pointer accent-indigo-accent">
+          </label>
+        </div>
+      </section>
+
+      <!-- Real-Time Comparison of Outcomes -->
+      <section aria-label="Scenario Outcomes Comparison" class="lg:col-span-7 flex flex-col gap-gutter-lg">
+        <!-- Live Active Outcome Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-indigo-accent rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Projected Annual Revenue</h2>
+              <span class="font-label text-label-sm text-accent-text">Live</span>
+            </header>
+            <p id="out-revenue" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">$4,820,000</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-success rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Projected Net Profit</h2>
+              <span id="out-margin-badge" class="font-mono text-mono-sm text-success tabular-nums">28.4%</span>
+            </header>
+            <p id="out-profit" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-success tabular-nums">$1,368,880</p>
+          </article>
+        </div>
+
+        <!-- 3-Scenario Comparison Table -->
+        <div class="bg-surface-container border border-outline rounded-lg overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md bg-surface-container-low border-b border-outline flex items-center justify-between">
+            <h2 class="font-title text-title-md text-on-surface">Base vs. Optimistic vs. Pessimistic</h2>
+            <span class="font-mono text-mono-sm text-success">0.8 ms live diff</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline bg-surface-container-low">
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant">Metric</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-error text-right">Pessimistic</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-accent-text text-right">Base Case</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-success text-right">Optimistic</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant font-mono text-mono-sm">
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface">Revenue Growth</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-on-surface-variant tabular-nums">+4.0%</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-on-surface tabular-nums">+14.2%</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-success tabular-nums">+26.5%</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface">Annual Revenue</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-on-surface-variant tabular-nums">$4,388,800</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-on-surface tabular-nums">$4,820,000</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-success tabular-nums">$5,338,300</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface">Gross Profit</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-on-surface-variant tabular-nums">$2,984,384</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-on-surface tabular-nums">$3,513,780</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-success tabular-nums">$4,163,874</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface font-semibold">Net Profit</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-on-error-container tabular-nums">$658,320</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-on-surface font-semibold tabular-nums">$1,368,880</td>
+                  <td class="px-gutter-md py-gutter-sm text-right text-success font-semibold tabular-nums">$2,028,554</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const sidebar = document.getElementById('app-sidebar');
+      const btnCollapse = document.getElementById('btn-collapse-sidebar');
+      const btnMobileMenu = document.getElementById('btn-mobile-menu');
+      const mobileNav = document.getElementById('mobile-nav');
+      if (btnCollapse) {
+        btnCollapse.addEventListener('click', () => {
+          sidebar.classList.toggle('w-60');
+          sidebar.classList.toggle('w-16');
+          document.querySelectorAll('.sidebar-label').forEach((el) => el.classList.toggle('hidden'));
+        });
+      }
+      if (btnMobileMenu) {
+        btnMobileMenu.addEventListener('click', () => {
+          mobileNav.classList.toggle('hidden');
+          mobileNav.classList.toggle('flex');
+        });
+      }
+
+      const sGrowth = document.getElementById('slider-growth');
+      const sMargin = document.getElementById('slider-margin');
+      const sOpex = document.getElementById('slider-opex');
+      const sChurn = document.getElementById('slider-churn');
+
+      function updateScenario() {
+        const g = parseFloat(sGrowth.value);
+        const m = parseFloat(sMargin.value);
+        const o = parseFloat(sOpex.value);
+        const c = parseFloat(sChurn.value);
+
+        document.getElementById('val-growth').textContent = (g >= 0 ? '+' : '') + g.toFixed(1) + '%';
+        document.getElementById('val-margin').textContent = m.toFixed(1) + '%';
+        document.getElementById('val-opex').textContent = o.toFixed(1) + '%';
+        document.getElementById('val-churn').textContent = c.toFixed(1) + '%';
+
+        const baseRev = 4220000;
+        const rev = baseRev * (1 + g / 100) * (1 - (c - 1.8) * 0.02);
+        const netMargin = (m - o) / 100;
+        const profit = rev * netMargin;
+
+        document.getElementById('out-revenue').textContent = '$' + Math.round(rev).toLocaleString('en-US');
+        document.getElementById('out-profit').textContent = '$' + Math.round(profit).toLocaleString('en-US');
+        document.getElementById('out-margin-badge').textContent = (netMargin * 100).toFixed(1) + '%';
+      }
+
+      [sGrowth, sMargin, sOpex, sChurn].forEach((el) => el.addEventListener('input', updateScenario));
+
+      const presets = {
+        'preset-base': [14.2, 72.9, 44.5, 1.8],
+        'preset-opt': [26.5, 78.0, 40.0, 1.1],
+        'preset-pess': [4.0, 68.0, 53.0, 3.2],
+      };
+
+      document.querySelectorAll('.scenario-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.scenario-tab').forEach((t) => {
+            t.className = 'scenario-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-md';
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.className = 'scenario-tab px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md';
+          tab.setAttribute('aria-selected', 'true');
+          const [g, m, o, c] = presets[tab.id];
+          sGrowth.value = g;
+          sMargin.value = m;
+          sOpex.value = o;
+          sChurn.value = c;
+          updateScenario();
+        });
+      });
+    });
+  </script>
+
+
+</body></html>
